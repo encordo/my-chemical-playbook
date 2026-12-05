@@ -9,6 +9,7 @@ const experimentRouter = Router();
 //Experimentos
 experimentRouter.get("/",experimentController.getAll);
 experimentRouter.get("/:id",experimentController.getById);
+experimentRouter.get("/author/:id",experimentController.getByAuthor);
 experimentRouter.post("/",isAuthenticated, experimentController.create);
 experimentRouter.patch("/:id",isAuthenticated, experimentController.update);
 experimentRouter.delete("/:id",isAuthenticated, isAdmin, experimentController.remove);

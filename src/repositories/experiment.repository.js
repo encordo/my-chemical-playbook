@@ -7,8 +7,21 @@ import { ExperimentModel } from "../models/experiment.model.js";
  * @returns {Promise<Object[]>} La lista de experimentos (vacía si no hay ninguno)
  */
 const getExperiments = async () => {
-  return ExperimentModel.find();
+  //Para la muestra de todos los experimentos, sólo se devuelven título,descripción y los id de experimento y autor.
+  return ExperimentModel.find({},{title: 1, description:1, author_id:1});
 };
+
+/**
+ * Lista los experimentos.
+ *
+ * @param {string} id - El _id del autor
+ * @returns {Promise<Object[]>} La lista de experimentos (vacía si no hay ninguno)
+ */
+const getExperimentsByAuthor = async (id) => {
+  //Para la muestra de todos los experimentos, sólo se devuelven título,descripción y los id de experimento y autor.
+  return ExperimentModel.find({author_id: id}, 'title description');
+};
+
 
 /**
  * Busca un experimento
@@ -53,4 +66,4 @@ const deleteExperiment = async (experiment) => {
   await experiment.deleteOne();
 };
 
-export { getExperiments, getExperimentById, createExperiment, saveExperiment, deleteExperiment };
+export { getExperiments, getExperimentsByAuthor, getExperimentById, createExperiment, saveExperiment, deleteExperiment };

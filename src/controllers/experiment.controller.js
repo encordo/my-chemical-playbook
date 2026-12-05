@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import {
     getExperiments,
     getExperimentById,
+    getExperimentsByAuthor,
     createExperiment,
     saveExperiment,
     deleteExperiment
@@ -20,6 +21,21 @@ const EDITABLE_FIELDS = ["title", "description", "instructions"];
  */
 const getAll = async (req, res) => {
     const experiments = await getExperiments();
+    res.json({ data: experiments });
+};
+
+/**
+ * Lista los experimentos. GET /api/experiments
+ *
+ * @param {Object} req - query
+ * @param {Object} res - 200 con la lista de experimentos, 
+ * @throws {HttpError} 404 si el autor no existe
+ */
+const getByAuthor = async (req, res) => {
+    const experiments = await getExperimentsByAuthor(req.params.id);
+    if (!experiments) {
+        throw new HttpError(404, "No hay experimentos para este autor");
+    }
     res.json({ data: experiments });
 };
 
@@ -111,4 +127,4 @@ const remove = async (req, res) => {
     res.json({ message: "Experimento eliminado." });
 };
 
-export default { getAll, getById, create, update, remove };
+export default { getAll, getByAuthor, getById, create, update, remove };

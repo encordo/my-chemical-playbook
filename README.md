@@ -103,6 +103,7 @@ src/
 - `title`
 - `description`
 - `instructions`
+- `authorId`
 - `chemicalProducts`
 - `instruments`
 
@@ -133,6 +134,7 @@ Los productos químicos e instrumentos se embeben dentro del experimento porque 
 | `POST` | `/auth/logut` | Privado | Finaliza la sesión |
 | `GET` | `/experiment` | Público | Lista experimentos |
 | `GET` | `/experiment/:id` | Público | Obtiene un experimento |
+| `GET` | `/experiment/author/:id` | Público | Lista de experimentos de un usuario en concreto |
 | `POST` | `/experiment` | Privado | Crea un experimento |
 | `PATCH` | `/experiment/:id` | Admin | Actualiza un experimento |
 | `DELETE` | `/experiment/:id` | Admin | Elimina un experimento |

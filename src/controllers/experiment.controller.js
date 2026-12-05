@@ -6,11 +6,11 @@ import {
     saveExperiment,
     deleteExperiment
 } from "../repositories/experiment.repository.js";
-import { isAdmin } from "../utils/permissions.js";
+import { isOwnerOrAdmin } from "../utils/permissions.js";
 import { HttpError } from "../utils/HttpError.js";
 
 // Los campos que el usuario puede escribir.
-const EDITABLE_FIELDS = ["title", "description","instructions"];
+const EDITABLE_FIELDS = ["title", "description", "instructions"];
 
 /**
  * Lista los experimentos. GET /api/experiments
@@ -49,11 +49,11 @@ const getById = async (req, res) => {
 const create = async (req, res) => {
 
     const { title, description, instructions } = req.body;
-
     const experiment = await createExperiment({
         title,
         description,
         instructions,
+        author_id: new Types.ObjectId(req.user._id),
         chemicalProducts: [],
         instruments: []
     });
@@ -74,6 +74,10 @@ const update = async (req, res) => {
     const experiment = await getExperimentById(req.params.id);
     if (!experiment) {
         throw new HttpError(404, "Ese experimento no existe");
+    }
+
+    if (!isOwnerOrAdmin(req.user, experiment.author_id)) {
+        throw new HttpError(403, "Solo el autor o un admin pueden editar este bug");
     }
 
     // Solo cambiamos los campos permitidos que hayan llegado en el body
@@ -99,8 +103,8 @@ const remove = async (req, res) => {
     if (!experiment) {
         throw new HttpError(404, "Ese experimento no existe");
     }
-    if (!isAdmin(req.user)) {
-        throw new HttpError(403, "Solo un admin pueden elminar este experimento");
+    if (!isOwnerOrAdmin(req.user, experiment.author_id)) {
+        throw new HttpError(403, "Solo el autor o un admin pueden borrar este bug");
     }
 
     await deleteExperiment(experiment);

@@ -1,7 +1,7 @@
 //import { Types } from "mongoose";
 import { getExperimentById, saveExperiment } from "../repositories/experiment.repository.js";
 
-import { isAdmin } from "../utils/permissions.js";
+import { isOwnerOrAdmin } from "../utils/permissions.js";
 import { HttpError } from "../utils/HttpError.js";
 
 /**
@@ -16,6 +16,9 @@ const create = async (req, res) => {
   const experiment = await getExperimentById(req.params.id);
   if (!experiment) {
     throw new HttpError(404, "Ese experimento no existe");
+  }
+  if (!isOwnerOrAdmin(req.user, experiment.author_id)) {
+    throw new HttpError(403, "Solo el autor o un admin pueden eliminar este instrumento");
   }
 
   const { name, formula, cas, ce, molecularWeight, quantity } = req.body;
@@ -52,8 +55,8 @@ const remove = async (req, res) => {
   if (!chemicalProduct) {
     throw new HttpError(404, "Ese producto químico no existe");
   }
-  if (!isAdmin(req.user)) {
-    throw new HttpError(403, "Solo un admin pueden borrar este producto químico");
+  if (!isOwnerOrAdmin(req.user, experiment.author_id)) {
+    throw new HttpError(403, "Solo el autor o un admin pueden borrar este producto químico");
   }
   chemicalProduct.deleteOne(); // la quita del array; se guarda 
   const updatedExperiment = await saveExperiment(experiment);

@@ -1,6 +1,6 @@
 //import { Types } from "mongoose";
 import { getExperimentById, saveExperiment } from "../repositories/experiment.repository.js";
-import { isAdmin } from "../utils/permissions.js";
+import { isOwnerOrAdmin } from "../utils/permissions.js";
 import { HttpError } from "../utils/HttpError.js";
 
 /**
@@ -15,6 +15,9 @@ const create = async (req, res) => {
   const experiment = await getExperimentById(req.params.id);
   if (!experiment) {
     throw new HttpError(404, "Ese experimento no existe");
+  }
+    if (!isOwnerOrAdmin(req.user, experiment.author_id)) {
+    throw new HttpError(403, "Solo el autor o un admin pueden eliminar este instrumento");
   }
 
   const { name, quantity } = req.body;
@@ -46,8 +49,8 @@ const remove = async (req, res) => {
   if (!instrument) {
     throw new HttpError(404, "Ese instrumento no existe");
   }
-  if (!isAdmin(req.user)) {
-    throw new HttpError(403, "Solo un admin pueden eliminar este instrumento");
+  if (!isOwnerOrAdmin(req.user, experiment.author_id)) {
+    throw new HttpError(403, "Solo el autor o un admin pueden eliminar este instrumento");
   }
   instrument.deleteOne(); // la quita del array; se guarda con saveExperiment
   const updatedExperiment = await saveExperiment(experiment);

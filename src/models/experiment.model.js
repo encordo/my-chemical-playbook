@@ -76,6 +76,11 @@ const experimentSchema = new Schema({
         type: String,
         required: [true, "El experimento necesita tener instrucciones."]
     },
+    author_id:{
+        type: Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
     chemical_products: {
         type: [chemicalProductSchema],
         default: []
